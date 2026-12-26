@@ -1,0 +1,344 @@
+:root {
+  --night: #0b0424;
+  --violet: #2a0a5e;
+  --pink: #ff2bd6;
+  --cyan: #21f3ff;
+  --ink: #f4eeff;
+  --bh: 34px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(to bottom, var(--night) 0%, var(--violet) 70%, #6b1270 100%);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Sky ---------- */
+.sky {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 15%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 45% 55%, var(--cyan), transparent),
+    radial-gradient(1px 1px at 85% 45%, #fff, transparent),
+    radial-gradient(1px 1px at 10% 70%, var(--pink), transparent);
+  background-size: 190px 230px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+/* ---------- Perspective grid floor ---------- */
+.floor {
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 36%;
+  background-image:
+    linear-gradient(var(--pink) 2px, transparent 2px),
+    linear-gradient(90deg, var(--pink) 2px, transparent 2px);
+  background-size: 48px 48px;
+  transform: perspective(260px) rotateX(58deg);
+  transform-origin: bottom;
+  opacity: 0.45;
+  animation: drive 1.6s linear infinite;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%);
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+
+/* ---------- Cabinet ---------- */
+.cabinet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 400px);
+  height: min(94vh, 720px);
+  height: min(94dvh, 720px);
+  border: 2px solid var(--cyan);
+  border-radius: 28px 28px 10px 10px;
+  background: rgba(11, 4, 36, 0.6);
+  box-shadow:
+    0 0 8px var(--cyan),
+    0 0 40px rgba(33, 243, 255, 0.35),
+    inset 0 0 30px rgba(33, 243, 255, 0.2);
+  overflow: hidden;
+}
+
+/* CRT scanlines */
+.cabinet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, rgba(0, 0, 0, 0.18) 3px 4px);
+  pointer-events: none;
+  z-index: 5;
+}
+
+header {
+  padding: 18px 16px 10px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 43, 214, 0.5);
+}
+
+h1 {
+  font-size: clamp(2rem, 10vw, 2.7rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px var(--pink),
+    0 0 28px var(--pink),
+    0 0 52px var(--pink);
+  animation: flicker 5s infinite;
+}
+
+header p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  color: var(--cyan);
+}
+
+header b {
+  margin-left: 6px;
+  font-size: 1.6rem;
+  color: var(--ink);
+  text-shadow: 0 0 10px var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Play field ---------- */
+.board {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tower {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--scroll, 0) * var(--bh)));
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+/* ---------- Blocks ---------- */
+.block {
+  position: absolute;
+  bottom: calc(var(--i) * var(--bh));
+  left: var(--x);
+  width: var(--w);
+  height: var(--bh);
+  border: 2px solid hsl(var(--h) 100% 70%);
+  border-radius: 5px;
+  background: linear-gradient(
+    hsl(var(--h) 100% 60% / 0.75),
+    hsl(var(--h) 100% 30% / 0.55)
+  );
+  box-shadow:
+    0 0 10px hsl(var(--h) 100% 60%),
+    0 0 24px hsl(var(--h) 100% 50% / 0.6),
+    inset 0 0 12px hsl(var(--h) 100% 80% / 0.7);
+}
+
+/* glass highlight */
+.block::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 8%;
+  right: 8%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* The moving block is animated entirely by CSS */
+.block.moving {
+  animation: slide var(--speed) linear infinite alternate;
+}
+
+.block.landed {
+  animation: land 0.3s ease-out;
+}
+
+.block.perfect {
+  animation: flash 0.6s ease-out;
+}
+
+.block.falling {
+  animation: fall 0.7s ease-in forwards;
+}
+
+.toast {
+  position: absolute;
+  top: 18%;
+  width: 100%;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 900;
+  font-style: italic;
+  opacity: 0;
+  text-shadow:
+    0 0 8px var(--cyan),
+    0 0 22px var(--cyan);
+  pointer-events: none;
+}
+
+.toast.show {
+  animation: pop 0.8s ease-out;
+}
+
+/* ---------- Start / game over ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 30px;
+  text-align: center;
+  background: rgba(11, 4, 36, 0.82);
+  transition: opacity 0.3s, visibility 0.3s;
+  z-index: 4;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.overlay.over {
+  transition-delay: 0.5s;
+}
+
+h2 {
+  font-size: 2rem;
+  color: var(--cyan);
+  text-shadow: 0 0 14px var(--cyan);
+}
+
+.overlay p {
+  max-width: 28ch;
+  line-height: 1.5;
+}
+
+button {
+  padding: 14px 34px;
+  font: bold 1.1rem "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--pink);
+  border-radius: 40px;
+  cursor: pointer;
+  box-shadow:
+    0 0 14px var(--pink),
+    inset 0 0 14px var(--pink);
+  transition: background 0.2s, transform 0.15s;
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+button:hover {
+  background: var(--pink);
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes slide {
+  from { left: 0%; }
+  to { left: calc(100% - var(--w)); }
+}
+
+@keyframes land {
+  40% { transform: scaleY(0.75) scaleX(1.05); }
+}
+
+@keyframes flash {
+  20% {
+    filter: brightness(2.4);
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(260px) rotate(50deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  20% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 62%, 100% { opacity: 1; }
+  20%, 60% { opacity: 0.55; }
+}
+
+@keyframes breathe {
+  50% { box-shadow: 0 0 30px var(--pink), inset 0 0 20px var(--pink); }
+}
+
+@keyframes drive {
+  to { background-position: 0 48px; }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* ---------- Small screens and accessibility ---------- */
+@media (max-height: 560px) {
+  :root { --bh: 26px; }
+  header { padding-top: 8px; }
+  h1 { font-size: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky,
+  .floor,
+  h1,
+  button {
+    animation: none;
+  }
+}

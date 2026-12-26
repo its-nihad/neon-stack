@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Spire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky"></div>
+<div class="floor"></div>
+<main class="cabinet">
+  <header>
+    <h1>Neon Spire</h1>
+    <p>Height <b id="score">0</b> <span>Best <b id="best">0</b></span></p>
+  </header>
+  <div class="board" id="board">
+    <div class="tower" id="tower"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <section class="overlay" id="overlay">
+    <h2 id="title">Build the spire</h2>
+    <p id="message">Tap or press Space to drop each block. Overhang gets sliced off.</p>
+    <button id="start">Start building</button>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
